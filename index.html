@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoorDash Restaurant Reservation Prototype</title>
+  <style>
+    :root {
+      --dd-red: #eb1700;
+      --bg: #f7f7f7;
+      --ink: #101010;
+      --muted: #666;
+      --card: #fff;
+      --line: #e9e9e9;
+      --ok: #108a3f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #fff2f0, #f4f7ff);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .layout {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .phone {
+      width: 380px;
+      border-radius: 28px;
+      background: #111;
+      padding: 10px;
+      box-shadow: 0 25px 55px rgba(0,0,0,.2);
+      position: sticky;
+      top: 20px;
+    }
+
+    .screen {
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--bg);
+      height: 760px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: #fff;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: var(--dd-red);
+      border-color: var(--dd-red);
+      font-weight: 600;
+    }
+
+    .content {
+      padding: 12px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 12px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--dd-red);
+      color: #fff;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .restaurant {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .img {
+      height: 76px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ffd9d4, #ffecc1);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: #fff2f0;
+      color: #9c2b1f;
+      border: 1px solid #ffd1cb;
+      border-radius: 999px;
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+
+    .flow {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid #ececec;
+      padding: 18px;
+    }
+
+    .flow h2 { margin: 2px 0 12px; }
+    .steps { display: grid; gap: 10px; }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      opacity: .45;
+      transition: .2s;
+    }
+
+    .step.active,
+    .step.done { opacity: 1; }
+    .step.done { border-color: #ccecd9; background: #f4fff8; }
+
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #f2f2f2;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .step.done .num { background: #dbf6e4; color: var(--ok); }
+    .step.active .num { background: #ffe0dc; color: var(--dd-red); }
+
+    .controls { margin-top: 16px; display: flex; gap: 10px; }
+
+    .booking {
+      display: none;
+      border: 1px solid #ffd8d3;
+      background: #fff7f6;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .booking.show { display: block; }
+
+    .slot-grid {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .slot {
+      border: 1px solid #ffd4ce;
+      border-radius: 9px;
+      padding: 6px 8px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .slot.selected {
+      border-color: var(--dd-red);
+      color: var(--dd-red);
+      font-weight: 700;
+      background: #fff1ef;
+    }
+
+    .confirm {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ok);
+      font-weight: 700;
+      display: none;
+    }
+
+    .confirm.show { display: block; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .phone { position: relative; width: 100%; max-width: 390px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="phone">
+      <div class="screen">
+        <div class="header">
+          <div style="font-size:12px;color:#888;">DoorDash Prototype</div>
+          <div style="font-size:19px;font-weight:800;">Explore</div>
+          <div class="tabs">
+            <div class="tab">Delivery</div>
+            <div class="tab">Pickup</div>
+            <div class="tab active">Restaurant Reservation</div>
+          </div>
+        </div>
+
+        <div class="content" id="restaurantList">
+          <div class="panel filters">
+            <div>
+              <div class="title">Find a table tonight</div>
+              <div class="muted" id="filterSummary">No filters applied yet</div>
+            </div>
+            <button class="btn-outline" id="openFilter">Filter</button>
+          </div>
+
+          <div class="restaurant" data-cuisine="Italian" data-distance="2" data-availability="yes">
+            <div class="img">🍝</div>
+            <div>
+              <div class="title">Trattoria Roma</div>
+              <div class="muted">Italian · 2.0 mi · Tables available</div>
+              <div class="chips"><span class="chip">Top Rated</span><span class="chip">Patio</span></div>
+              <button class="btn-primary" style="margin-top:8px;" onclick="selectRestaurant('Trattoria Roma')">Book table</button>
+            </div>
+          </div>
+
+          <div class="restaurant" data-cuisine="Japanese" data-distance="5" data-availability="yes">
+            <div class="img">🍣</div>
+            <div>
+              <div class="title">Sushi Harbor</div>
+              <div class="muted">Japanese · 4.8 mi · Tables available</div>
+              <div class="chips"><span class="chip">Date Night</span><span class="chip">Chef's Pick</span></div>
+              <button class="btn-primary" style="margin-top:8px;" onclick="selectRestaurant('Sushi Harbor')">Book table</button>
+            </div>
+          </div>
+
+          <div class="restaurant" data-cuisine="Mexican" data-distance="8" data-availability="no">
+            <div class="img">🌮</div>
+            <div>
+              <div class="title">Casa Del Sol</div>
+              <div class="muted">Mexican · 8.1 mi · Waitlist only</div>
+              <div class="chips"><span class="chip">Family Friendly</span><span class="chip">Live Music</span></div>
+              <button class="btn-outline" style="margin-top:8px;">Join waitlist</button>
+            </div>
+          </div>
+
+          <div class="booking" id="bookingPanel">
+            <div class="title" id="bookingTitle">Book table</div>
+            <div class="muted">Available booking slots</div>
+            <div class="slot-grid" id="slotGrid">
+              <div class="slot" onclick="pickSlot(this)">6:00 PM</div>
+              <div class="slot" onclick="pickSlot(this)">6:30 PM</div>
+              <div class="slot" onclick="pickSlot(this)">7:00 PM</div>
+              <div class="slot" onclick="pickSlot(this)">7:30 PM</div>
+              <div class="slot" onclick="pickSlot(this)">8:00 PM</div>
+            </div>
+            <button class="btn-primary" style="margin-top:10px;" onclick="confirmBooking()">Book</button>
+            <div class="confirm" id="confirmText">Reservation confirmed 🎉</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <h2>User workflow: Restaurant Reservation</h2>
+      <div class="steps" id="steps">
+        <div class="step active"><div class="num">1</div><div>User clicks on <b>Restaurant Reservation</b> tab.</div></div>
+        <div class="step"><div class="num">2</div><div>User sees and scrolls through restaurants.</div></div>
+        <div class="step"><div class="num">3</div><div>User opens filters and sets: <b>distance radius</b>, <b>cuisine</b>, and <b>dine-in table availability</b>.</div></div>
+        <div class="step"><div class="num">4</div><div>User applies filters and gets a refined list.</div></div>
+        <div class="step"><div class="num">5</div><div>User selects a restaurant and navigates to <b>Book table</b>.</div></div>
+        <div class="step"><div class="num">6</div><div>Available booking slots are shown.</div></div>
+        <div class="step"><div class="num">7</div><div>User selects one slot and presses <b>Book</b> to confirm reservation.</div></div>
+      </div>
+      <div class="controls">
+        <button class="btn-outline" id="prevBtn">Previous Step</button>
+        <button class="btn-primary" id="nextBtn">Next Step</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const steps = [...document.querySelectorAll('.step')];
+    let currentStep = 1;
+    let selectedSlot = null;
+
+    function paintSteps() {
+      steps.forEach((el, i) => {
+        el.classList.remove('active', 'done');
+        const stepNo = i + 1;
+        if (stepNo < currentStep) el.classList.add('done');
+        if (stepNo === currentStep) el.classList.add('active');
+      });
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentStep < 7) currentStep += 1;
+      paintSteps();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentStep > 1) currentStep -= 1;
+      paintSteps();
+    });
+
+    document.getElementById('openFilter').addEventListener('click', () => {
+      currentStep = Math.max(currentStep, 3);
+      paintSteps();
+      applyFilters({ distance: 5, cuisine: 'Japanese', availability: true });
+    });
+
+    function applyFilters({ distance, cuisine, availability }) {
+      const cards = [...document.querySelectorAll('.restaurant')];
+      cards.forEach(card => {
+        const withinDistance = Number(card.dataset.distance) <= distance;
+        const cuisineMatch = card.dataset.cuisine === cuisine;
+        const availabilityMatch = availability ? card.dataset.availability === 'yes' : true;
+        card.style.display = withinDistance && cuisineMatch && availabilityMatch ? 'grid' : 'none';
+      });
+      document.getElementById('filterSummary').textContent = `Distance ≤ ${distance} mi, Cuisine: ${cuisine}, Dine-in availability: Yes`;
+      currentStep = Math.max(currentStep, 4);
+      paintSteps();
+    }
+
+    function selectRestaurant(name) {
+      document.getElementById('bookingPanel').classList.add('show');
+      document.getElementById('bookingTitle').textContent = `Book table at ${name}`;
+      document.getElementById('confirmText').classList.remove('show');
+      currentStep = Math.max(currentStep, 6);
+      paintSteps();
+      document.getElementById('bookingPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function pickSlot(slotEl) {
+      document.querySelectorAll('.slot').forEach(slot => slot.classList.remove('selected'));
+      slotEl.classList.add('selected');
+      selectedSlot = slotEl.textContent;
+      currentStep = Math.max(currentStep, 7);
+      paintSteps();
+    }
+
+    function confirmBooking() {
+      const confirmText = document.getElementById('confirmText');
+      if (!selectedSlot) {
+        confirmText.textContent = 'Please select a booking slot first.';
+        confirmText.style.color = '#b54708';
+        confirmText.classList.add('show');
+        return;
+      }
+      confirmText.textContent = `Reservation confirmed for ${selectedSlot} 🎉`;
+      confirmText.style.color = '#108a3f';
+      confirmText.classList.add('show');
+    }
+
+    window.selectRestaurant = selectRestaurant;
+    window.pickSlot = pickSlot;
+    window.confirmBooking = confirmBooking;
+  </script>
+</body>
+</html>
